@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "commandhelper",
+  "version": "${version}",
+  "name": "CommandHelper",
+  "description": "Provides autocomplete suggestions for NBT and Data Component structures in Minecraft commands",
+  "authors": [
+    "bentianjia"
+  ],
+  "contact": {
+    "homepage": "https://github.com/bentianjia/commandhelper"
+  },
+  "license": "MIT",
+  "icon": "assets/commandhelper/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "io.github.bentianjia.commandhelper.CommandHelperMod"
+    ]
+  },
+  "mixins": [
+    "commandhelper.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": ">=1.20.5"
+  }
+}
