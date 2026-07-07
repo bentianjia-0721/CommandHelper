@@ -48,12 +48,37 @@ public class EntityNbtProvider {
             }
         }
 
+        // Get the partial input being typed for filtering
+        String partial = getPartialKey(input, startPos);
+
         SuggestionsBuilder builder = new SuggestionsBuilder(input, startPos);
         for (String key : keys) {
-            builder.suggest(key + ":");
+            // Only suggest keys that start with the partial input (case-insensitive)
+            if (partial.isEmpty() || key.toLowerCase().startsWith(partial.toLowerCase())) {
+                builder.suggest(key + ":");
+            }
         }
 
         return builder.buildFuture();
+    }
+
+    /**
+     * Get the partial key being typed at the cursor position.
+     */
+    private static String getPartialKey(String input, int startPos) {
+        if (startPos >= input.length()) {
+            return "";
+        }
+
+        StringBuilder partial = new StringBuilder();
+        for (int i = startPos; i < input.length(); i++) {
+            char c = input.charAt(i);
+            if (c == ':' || c == ',' || c == '}' || c == ' ' || c == '[' || c == '{') {
+                break;
+            }
+            partial.append(c);
+        }
+        return partial.toString();
     }
 
     /**
@@ -68,12 +93,17 @@ public class EntityNbtProvider {
 
             if (tag != null) {
                 String valueType = determineValueType(tag);
-                suggestions.add(valueType);
+                // Don't suggest quotes for compound or list types
+                if (!valueType.equals("{") && !valueType.equals("[")) {
+                    suggestions.add(valueType);
+                }
             }
         }
 
+        // Default: don't suggest anything for values, let user type freely
+        // Only suggest if we know it's a string type
         if (suggestions.isEmpty()) {
-            suggestions.add("\"");
+            // Don't suggest quote by default - only when we know it's a string
         }
 
         SuggestionsBuilder builder = new SuggestionsBuilder(input, startPos);
