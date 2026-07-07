@@ -41,7 +41,7 @@
 2. **注册表返回类型变更**
    - `BuiltInRegistries.ENTITY_TYPE.get()` 返回 `Optional<Reference<EntityType<?>>>`
    - `BuiltInRegistries.BLOCK.get()` 返回 `Optional<Reference<Block>>`
-   - 需要处理 Optional 和 Reference 包装
+   - 需要通过 `.get().value()` 获取实际对象
 
 3. **实体创建 API 变更**
    - `EntityType.create(Level)` 不再存在
@@ -49,7 +49,7 @@
 
 4. **方块实体保存 API 变更**
    - `BlockEntity.saveWithoutMetadata()` 签名变更
-   - 需要传入 `RegistryAccess` 参数
+   - 需要传入 `HolderLookup.Provider` 参数（通过 `level.registryAccess()` 获取）
 
 5. **附魔注册表访问**
    - `BuiltInRegistries.ENCHANTMENT` 在 1.21.4 中不可用
@@ -74,14 +74,12 @@ gradlew runClient
 ## Git 提交规范
 
 - 作者名统一使用：bentianjia
-- 提交信息、代码注释、文档中**严禁出现** "Claude"、"Anthropic" 等字样
+- 提交信息、代码注释、文档中**严禁出现** AI 助手相关字样
 - 提交信息使用英文，简洁描述改动内容
+- 不添加 Co-Authored-By 标签
 
-## 下一步计划
+## 项目状态
 
-由于 Minecraft 1.21.4 的 API 重大变更，需要：
-
-1. 研究新的注册表访问方式（Reference 和 Optional 包装）
-2. 更新实体创建逻辑使用新 API
-3. 修复方块实体 NBT 保存逻辑
-4. 找到访问附魔列表的新方法（可能需要通过 RegistryAccess）
+✅ 已完成初始版本开发
+✅ 已适配 Minecraft 1.21.4 API
+✅ 已上传至 GitHub: https://github.com/bentianjia-0721/CommandHelper
