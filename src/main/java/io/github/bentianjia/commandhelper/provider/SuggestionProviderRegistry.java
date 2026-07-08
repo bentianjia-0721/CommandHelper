@@ -21,13 +21,14 @@ public class SuggestionProviderRegistry {
      */
     public static CompletableFuture<Suggestions> getSuggestions(SuggestionContext ctx, String input, int startPos) {
         if (!ctx.insideBraces()) {
-            return Suggestions.empty();
+            return null;
         }
 
         return switch (ctx.commandType()) {
             case GIVE -> DataComponentProvider.getSuggestions(ctx, input, startPos);
             case SUMMON -> EntityNbtProvider.getSuggestions(ctx, input, startPos);
             case SETBLOCK -> BlockEntityNbtProvider.getSuggestions(ctx, input, startPos);
+            case TELLRAW -> null; // let vanilla handle JSON suggestions
             case DATA, UNKNOWN -> EntityNbtProvider.getSuggestions(ctx, input, startPos);
         };
     }

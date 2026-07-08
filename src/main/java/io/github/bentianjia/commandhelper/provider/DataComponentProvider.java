@@ -41,37 +41,29 @@ public class DataComponentProvider {
             keys.addAll(getNestedComponentKeys(ctx.keyPath()));
         }
 
-        // Get the partial input being typed for filtering
-        String partial = getPartialKey(input, startPos);
+        // Get the partial input that the user has already typed
+        String partial = getPartialInput(input, startPos, ctx.cursorPos());
 
         SuggestionsBuilder builder = new SuggestionsBuilder(input, startPos);
         for (String key : keys) {
-            // Only suggest keys that start with the partial input (case-insensitive)
+            // Only suggest keys that start with what the user has typed
             if (partial.isEmpty() || key.toLowerCase().startsWith(partial.toLowerCase())) {
                 builder.suggest(key + ":");
             }
         }
 
+        // If no suggestions matched, return empty (like vanilla behavior)
         return builder.buildFuture();
     }
 
     /**
-     * Get the partial key being typed at the cursor position.
+     * Get the partial input that the user has typed between startPos and cursorPos.
      */
-    private static String getPartialKey(String input, int startPos) {
-        if (startPos >= input.length()) {
+    private static String getPartialInput(String input, int startPos, int cursorPos) {
+        if (startPos >= cursorPos || startPos >= input.length()) {
             return "";
         }
-
-        StringBuilder partial = new StringBuilder();
-        for (int i = startPos; i < input.length(); i++) {
-            char c = input.charAt(i);
-            if (c == ':' || c == ',' || c == '}' || c == ' ' || c == '[' || c == '{') {
-                break;
-            }
-            partial.append(c);
-        }
-        return partial.toString();
+        return input.substring(startPos, Math.min(cursorPos, input.length()));
     }
 
     /**
@@ -84,9 +76,14 @@ public class DataComponentProvider {
         String lastKey = ctx.keyPath().isEmpty() ? "" : ctx.keyPath().get(ctx.keyPath().size() - 1);
         String valueType = determineValueType(lastKey);
 
-        // Don't suggest quotes for compound or list types
-        if (!valueType.equals("{") && !valueType.equals("[")) {
-            suggestions.add(valueType);
+        // Suggest opening brace/bracket for compound/list types, or example values for primitives
+        if (valueType.equals("{")) {
+            suggestions.add("{");
+        } else if (valueType.equals("[")) {
+            suggestions.add("[");
+        } else {
+            // For string types, suggest a placeholder example
+            suggestions.add("\"example\"");
         }
 
         SuggestionsBuilder builder = new SuggestionsBuilder(input, startPos);
@@ -121,11 +118,11 @@ public class DataComponentProvider {
             return List.of();
         }
 
-        String parentKey = keyPath.get(0);
+        String parentKey = keyPath.get(0).replace("minecraft:", "");
 
         // Known nested structures (hardcoded for common components)
         return switch (parentKey) {
-            case "minecraft:enchantments" -> {
+            case "enchantments" -> {
                 if (keyPath.size() == 1) {
                     yield List.of("levels", "show_in_tooltip");
                 } else if (keyPath.size() == 2 && keyPath.get(1).equals("levels")) {
@@ -134,13 +131,13 @@ public class DataComponentProvider {
                 }
                 yield List.of();
             }
-            case "minecraft:attribute_modifiers" -> {
+            case "attribute_modifiers" -> {
                 if (keyPath.size() == 1) {
                     yield List.of("modifiers", "show_in_tooltip");
                 }
                 yield List.of();
             }
-            case "minecraft:trim" -> {
+            case "trim" -> {
                 if (keyPath.size() == 1) {
                     yield List.of("material", "pattern", "show_in_tooltip");
                 }
